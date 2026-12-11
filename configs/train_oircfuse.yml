@@ -1,0 +1,70 @@
+name: OIRC_Fuse_AAAI2027
+manual_seed: 42
+scale: 1
+datasets:
+  train:
+    type: PairedVideoDataset
+    visible_root: data/train/visible
+    infrared_root: data/train/infrared
+    clip_len: 5
+    patch_size: 192
+    augment: true
+  val:
+    type: PairedVideoDataset
+    visible_root: data/val/visible
+    infrared_root: data/val/infrared
+    clip_len: 5
+    patch_size: 1000
+    augment: false
+network:
+  type: OIRCFuseNet
+  in_channels: 1
+  base_channels: 48
+  num_sources: 2
+  temporal_block: gru
+  residual_scale: 0.2
+  contribution_refiner: gru
+  contribution_normalization: softmax
+  use_attenuation: true
+  attenuation_mode: dirichlet
+  use_source_anchored_reconstruction: true
+  use_range_projection: true
+  beta_min: 0.02
+  beta_max: 0.8
+  proj_eps: 0.05
+train:
+  total_iter: 6000
+  warmup_iter: 1000
+  batch_size: 8
+  num_workers: 4
+  lr: 0.0002
+  betas:
+  - 0.9
+  - 0.99
+  weight_decay: 0.0001
+  amp: true
+  ema_decay: 0.999
+  grad_clip: 1.0
+  log_freq: 100
+  save_freq: 2000
+  val_freq: 2000
+loss:
+  reconstruction: 1.0
+  residual_regularization: 0.1
+  contribution_alignment: 0.65
+  temporal_consistency: 0.2
+  temporal_contribution: 1.5
+  contribution_smoothness: 0.6
+  cross_scale_consistency: 0.05
+  contribution_entropy: 0.06
+path:
+  experiments_root: experiments/OIRC_Fuse_AAAI2027
+  resume: null
+visualization:
+  enabled: true
+  save_dir: experiments/OIRC_Fuse_AAAI2027/visualizations
+  max_samples: 4
+  frame_idx:
+  - 0
+  - 2
+  - 4
